@@ -1,0 +1,416 @@
+name: Import and publish game v80
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v80.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify v80 game files
+        shell: bash
+        run: |
+          cat > /tmp/v80-sha256 <<'CHECKSUMS'
+          4d3f0592bc5b64f22605f4ef5eb9d0a95cb5b03bc6e61ef2e8c91c0e4004f45d  README.txt
+          134fb4116700c8cf4f4510ed07914fc5d5232ff62199541fd4cf2003c9c46255  assets/data/kanji-strokes.js
+          c5e3f30f7b716338421d552ec1cc311c7349c51cf8e94339bed3f246d918c411  assets/img/cooking/archive-cloche-v58.webp
+          545669a9ef4cc67fdbc97f240931b3ddc9c5b6d280047ea8cfb722fe3ebbe0e4  assets/img/cooking/archive.webp
+          c5b738c33e5271691940393c62cbc6b2794d25a8337cb260d9320be6be80eb61  assets/img/cooking/carrot.webp
+          c0f59ecb3330db33e8d599ec9db9fd117120a9678f6d93e7b345029ae581c800  assets/img/cooking/clear-stock-v56.webp
+          52d14bda5ea84b1b7951f7f984e1ca35efd2f6a53559c3fbc41f251e00245d12  assets/img/cooking/contact-effects-v62.webp
+          8a6a5b58c0b156dcc7b25ddc950c59a00b6c4b4157ce1f25ede0fd84391a5500  assets/img/cooking/detail/crush.webp
+          9f94b672f38ff1e1edfb402a73e392a36ead74717cc343ed818bcc0b0ede9457  assets/img/cooking/detail/fold.webp
+          d345dbbe0e64b7388058bc0afc68a1856c5ebeb5e63dbe900f7fff1dcff426cc  assets/img/cooking/detail/grill.webp
+          f6393a8e86bc5c33bb4943a35797153c470332b106704d47a3786266c26317ec  assets/img/cooking/detail/plate-0.webp
+          543ad2247b2669573a44f057d016fb608fb6a6550c6465e3a7253d11ca0b535c  assets/img/cooking/detail/plate-1.webp
+          feba4a62dacf328d6d650b53d0b1eb6011a613a9098723a95fc6580b01b6d969  assets/img/cooking/detail/plate-2.webp
+          c7ac69a90d784634bc637042126bfa4eeb446bc0b5ff03ad2ddd91f5dab7dafe  assets/img/cooking/detail/plate-3.webp
+          ee4400b681f412381b254e75534676e9806aa976840d1941c4867d54f7d0df1f  assets/img/cooking/detail/plate-4.webp
+          f65ab045710891a176a3ec7ce7891e0edc26e2477fde4469be27150c4b92c7ba  assets/img/cooking/detail/plate-5.webp
+          ee124f1af8f95fb2041b4e2e9c0201b369bedbdd5b9941aa567a6e012b072018  assets/img/cooking/detail/roll.webp
+          db6829783c9a1cf542284a805be14f598b376aa30d6a551458a01b64371a5672  assets/img/cooking/detail/sear.webp
+          7fe0e0218eb0a8a97ede43fde8c9916b997b53a0974cf164cd8f78e141f34bd0  assets/img/cooking/detail/strain.webp
+          f3cc083c2398904642f81ed294394375800db27a0a48c3bb01e121b738447eba  assets/img/cooking/dough-and-pasta.webp
+          e5ad8303026e3d60748ad943b9c76ea8bf1b99e753c5557b4765529cfb70a776  assets/img/cooking/finishing.webp
+          266b515daab5e4564f93d8d12835a6b87b1c1dc26ee0469fa486b67db332db86  assets/img/cooking/fold-right.webp
+          6b58b0d13cd575313199cf4b1daafce9dbfdcf0782409fe30c46c1ffe5447ae3  assets/img/cooking/forest.webp
+          55497d319b6702cca9a36b8f2e2a4ebe72dcf4db8b2c8e429529283986a906cb  assets/img/cooking/furnace.webp
+          7925bca60331c064abce2aca00d625cee6a22e3b060e70fabf3f1a62a94a4970  assets/img/cooking/locked-course-0.webp
+          53269069cdef4343bc2c124822ab04949637c3a6c06b802a360bcca465c2fd4d  assets/img/cooking/locked-course-1.webp
+          371c67b3f76e673b2252e94ada0bfb61410bad4848d47187eccf60a4dcba976c  assets/img/cooking/locked-course-2.webp
+          9da3628353bea5ddef4d77279d9ca4286f4611e457fba157fde8e547fad52ac3  assets/img/cooking/locked-course-3.webp
+          995b9683ad5bfcbb5d554d004fcd2129d605cd4f358708bec97a521a7807ae4c  assets/img/cooking/locked-course-4.webp
+          07a77bfd1b050a7825aa82a15b7a62f72c173ff0e21f707eacc3f25abd61a5f7  assets/img/cooking/locked-course-5.webp
+          dfb1db59767c4f962139723bd87132521219e1d69ec9acbeb570bfbda5446956  assets/img/cooking/market.webp
+          e152bceec554b29c6b19ea18e63ada99b5657e1312b5dc11bf5c22a4911abc52  assets/img/cooking/motions-v62-a.webp
+          9c0cf4d95045491d4e31bc6a3736ea6e8eef4f9a64c19b721d1a8ef848403689  assets/img/cooking/motions-v62-b.webp
+          0c71599508668f88f6507d3facba477740eeaadcfec90e2f27f96cc350578042  assets/img/cooking/palace.webp
+          b296f62ed03e68faa92999b12ea4ad855a9dc30a71051180efe321226a72b5a5  assets/img/cooking/plates/course-1-0.webp
+          1ccca0af4f0e243c17cbb847379b8c16463ed39b31238fedb5a5c722912ea6d6  assets/img/cooking/plates/course-1-1.webp
+          dca6068fdda8c6ef528e47843922b0e23b76cf7b1aef4f789706c372ff9553b5  assets/img/cooking/plates/course-1-2.webp
+          868a261ec3f8a45f5dccf0a906d2bc5124ae570b90efb05083e54fe4bad4ed40  assets/img/cooking/plates/course-1-3.webp
+          2401d50493ca6ecff66cfb4c659db83fd3486028f857eb33d8c866df2ec6e76e  assets/img/cooking/plates/course-2-0.webp
+          30e2b734d074e53dd3b4acc2eaa7012606dcc5707105900c57cadebdbfa59425  assets/img/cooking/plates/course-2-1.webp
+          287a56ab3164e8a3b026a14344739c38205aa03749ebe53497b82992ffae2d3f  assets/img/cooking/plates/course-2-2.webp
+          e46c26820a869edf3ce29a78b418388883f099ab1f2bfdc0e7a2100976e8879d  assets/img/cooking/plates/course-2-3.webp
+          dc3b7ece9debb0e13f97eb9c62457af698cdb5d885b817064a73837cb2dd4ab4  assets/img/cooking/plates/course-3-0.webp
+          e4a96d381d48f77ccc2ed0611979d10e833282c0074b9bf4f54a90d4a3994ac6  assets/img/cooking/plates/course-3-1.webp
+          5ffe9fc38100f16bb9c7df4218cbc551e0f3861f3aa480b11dd8dbc3c8551c86  assets/img/cooking/plates/course-3-2.webp
+          50c1d58d7bd8b7519909a1a5100c49b0fa774ddeece7b717ee24feeca5f980e8  assets/img/cooking/plates/course-3-3.webp
+          93fe2fab80925f6721b2ca1dfde661805fdf4b52f26b7fa71f178ca15d6b1af9  assets/img/cooking/plates/course-4-0.webp
+          8af9daa082fb5bd587f2ab18f3d3303a14c3e1e2705e1222b85e9a5bce84bfda  assets/img/cooking/plates/course-4-1.webp
+          7bd7a08d3794f3996f42f8d8d1111e4bc85a1c2ca3d061a64da1d9210dd98d40  assets/img/cooking/plates/course-4-2.webp
+          e3bcdd78309d4f9bbdc612adf00fa159c0a77d4a595f41389c1bbbed83036fa1  assets/img/cooking/plates/course-4-3.webp
+          171ee16a80d359fbf00754fbd01eebbf8e6c1e63fa0287e2b171b6ac36a81179  assets/img/cooking/plates/course-5-0.webp
+          97ab4c0d950324841a23b385395957648310b1291ccc2faabcfefdd7ae796baa  assets/img/cooking/plates/course-5-1.webp
+          8629b123ac65b79e07b07d39977308e3abd1f4a49ae0acd035601f6489ea78c0  assets/img/cooking/plates/course-5-2.webp
+          dfa03624d2fe8433036700b4996a1b7cccd1c49444345c9cc9de57a00c660702  assets/img/cooking/plates/course-5-3.webp
+          24b0e5661ebdfd1858918fb0f87a7baf70dbbd10183017c1bf589ae6aa3f12c1  assets/img/cooking/plates/course-6-0.webp
+          dbc9e53c760af171d187215252a25de6a4fa8f9f3a57d0fc6bfeedc522ed03d7  assets/img/cooking/plates/course-6-1.webp
+          4c7b6133922258098612501d4f310501608ae0d8bff02fc50a6f88c4c9a076da  assets/img/cooking/plates/course-6-2.webp
+          c1491c19fea837f1d34cdf76f0595326a1ca9bb1e38dc22bf48032fa9f496ddc  assets/img/cooking/plates/course-6-3.webp
+          f0a86f3664a667d0a24e15686a8cd3ff7ef6de366d65b0934f5717dc38e264c0  assets/img/cooking/stock.webp
+          03e17b9af4b410fa84be08731e119f71c1dd3ea8080066d3360a73466cd4819c  assets/img/cooking/taste-broth.webp
+          a0db5dbeb6e63645424ad32ebe63eb33c66361b2636a5c4a98b7586c2d236b97  assets/img/cooking/valley.webp
+          17a0add0da9635946d26cb9975464bb3b76741027801cff4108689f8941ed1df  assets/img/cooking/walnut-counter-v58.webp
+          6b0f4d18cfb4cffd47832f7f5df224054c14d90089e6eca5d0958542a6a2405b  assets/img/ending/ending-01.webp
+          675fb8cbf5713231908289df85fb9a6beb5461574ac829f0916b09ef0a86b34c  assets/img/ending/ending-02.webp
+          a274243204cc7ab6c6a7d2fceadc6713239280c496166918e8d7b482881f9686  assets/img/ending/ending-03.webp
+          5d005131eb624177aa2cf26070a8e572900ba994dc8202d77da5c73dcc038b00  assets/img/ending/ending-04.webp
+          89d9e01809f58c15ad801d2c929a63ff83adffd06de076aa2d3aa3030072964c  assets/img/ending/ending-05.webp
+          da822a3c576c5ab6834437322c2e6d924dff69d078a8f5683e957580f3695b79  assets/img/ending/ending-06.webp
+          5b3738f887e4903e38eff9fc271cb7baa4d91265fc5ed5e2d56b5e5214234acd  assets/img/ending/ending-07.webp
+          0acdca30525a83b1de066581afe8376675e964c672dd60ce7c397c95fad13ac7  assets/img/ending/ending-08.webp
+          dd71c8cfad88006ba6493abbcccc55cf8b224a6e109d3158a272f7f89a843c7c  assets/img/ending/ending-09.webp
+          5b27cafb0b9af51d0bd60655d86d3225ee4973f6a470cdbdaf3ead93fe04d053  assets/img/ending/ending-10.webp
+          3d4cf3c9dc582b4dc5076e8ae4e0b71a2360ee63cf77623c0687156c487b9d8b  assets/img/equipment/eq_amulet.webp
+          c912d53ec2ff15da17ab1c092b17836852895bfc214f842becfaf1b824871513  assets/img/equipment/eq_brush.webp
+          b579f96b1c68a7bfeac9f6116ffa0f968d9252190fb7cd4e5f7f154933ab87dc  assets/img/equipment/eq_glass.webp
+          e8ecae824fc98360b4e074ed9906da6b0038dc02e55a7d1d28b260692cbcbb0f  assets/img/equipment/eq_ink.webp
+          90370266c2237ad75b741e5c931c7fbf7bf47408e209efea3fc26598d67c5086  assets/img/equipment/eq_specs.webp
+          70cde94f8c136ad18b32fc918ca698f50a380c89035c6df1a599d13b37599447  assets/img/feel/contact-effects-v62.webp
+          335ff19e7941b5a0845e1f8d9ce7f10fe88c0feaceec80309988a7d6f07f7c19  assets/img/feel/coop.webp
+          7120473a49c0089f40de9d79473806257d71bf8d229d3d62ad502e34226d68da  assets/img/feel/glyphs-gold.webp
+          3712d3fb0d8d10b8bce27032b41a10c15c00cd339c3cc0acc6f8c6d19858cc0e  assets/img/feel/glyphs-guard.webp
+          5e27363f5dd119e814fca8a311c0957b1a0f314b8845f4da2c5f578109fc2ece  assets/img/feel/glyphs-hurt.webp
+          239c8677f39f986b7da29ec541670fbc8ad275a1bee9fcd1bf170c662229cca5  assets/img/feel/guard-v56.webp
+          7699702994fc8f05e7e66568f119537aa65db9f508ae6bf60f26069d60c43935  assets/img/feel/just.webp
+          7a5f012ca6635f0e5ed42aa5ef4d84201c0fbd94855daea4adbde1046728f9e3  assets/img/feel/phase-two.webp
+          9de325289d8a77bdf5ae9cacb2e0112f5045c62b1b04c2522d4eae5a81ebe323  assets/img/feel/rank-a.webp
+          5c5f8a411197807f8504df52a3206f5a424706a8c1d1160a388bd9880ef12821  assets/img/feel/rank-b.webp
+          3621c7aeb9332b31cb4a6731af7ab11cfa525d862a3c9105890a6ba1c73beb5b  assets/img/feel/rank-c.webp
+          a1a361ad34f2219472532f2c0f9e8f14dc373d396751fba0198d8f29de470593  assets/img/feel/rank-s.webp
+          36bdf78bdbb7ff7823643ab89bf83c1e5fcf14dd8c6bf37c68d71bdfcd9626e7  assets/img/feel/rank-star.webp
+          36d8fd71768504fcb10eb00c2d016bddddc3e4271bfdc12bc210b0963c6980c0  assets/img/feel/slash-strip.webp
+          20750a95255b3c4be7900057f79b6197fbd2f1ec3f716271e3d13c3a74238f68  assets/img/feel/star.webp
+          5ff04237574fe3568e30ff4dcedf83cbcb256732a0dcae70b0e3ca33b7e8d871  assets/img/feel/synergy.webp
+          382ec342e0e37bfefbb4ced71fb169c6d3e6a32395867ecac1d1d975448f25ef  assets/img/illustrations/archive.webp
+          743cdec12070d07ba0bf8c50f16b54898b0adf84973ceec6630a40b4dd013f5c  assets/img/illustrations/chef-map-front-v55.webp
+          b4cc5d658ae7d2b9b721c9e2e98d3cb84c51ca9337b7db9b4eadfe648a78df73  assets/img/illustrations/chef-webtoon-face-v52.webp
+          e9fa850532ac899968dfa69e85ff06983a84a39c60683f72323affc053be8d07  assets/img/illustrations/chef-webtoon-v52.webp
+          fdfca5f2f862bdda3686634ef4cce6484c3af8205038ec361374300a0e284f3a  assets/img/illustrations/course_0.webp
+          846d1d7879a55864aed16c65ebbd688d1d9fc3df5757898ff0c34d3497cb8512  assets/img/illustrations/course_1.webp
+          707c8dac191cb2e4857655d1ee7b06bd986bf8a57582e8b92b81720e95fb08ff  assets/img/illustrations/course_2.webp
+          78490f8b1248aa270cb3906a011b0f0c9fc1cb64a34e8cb991cb798c27a48f52  assets/img/illustrations/course_3.webp
+          a0a23ecf56c1a2b43fd740e86f6c2b699c298a7b91b524bf6c52355e02649f00  assets/img/illustrations/course_4.webp
+          01ad0386bdf22e1dfb807242af1c69744b8d622af20005115c16de28896e8bbe  assets/img/illustrations/course_5.webp
+          e6d0d699a0d8f8484e9996b59b6dfb384fa8588ffc1af584935df14f205d3663  assets/img/illustrations/forest.webp
+          182d546c3eeac26fefa07d231e3d085d786e81cefba5e12d6b9656f5ae4ae51f  assets/img/illustrations/foundry.webp
+          e86fb3b556f55d5aabda8778700970decbc981664d3dbbf0c01e17de744a2fae  assets/img/illustrations/kitchen-v78.webp
+          e3252e90ba31b6dcbca4d6b579d0a787bf1bed93e88b5bb9e39992f2a2a9ee78  assets/img/illustrations/kitchen.webp
+          f1e594017346e31b8f30b5c72de01029c234ebc00b9e82714cdceb6bd0b72cdb  assets/img/illustrations/market.webp
+          55ecce7e611f6007867274d75f94252123d9857ed9c35cc8d710559c89660cb4  assets/img/illustrations/palace.webp
+          ec6987928f9f5c3d01fb015472aabfdcb5e07ad66b7f8e3e161d0d40dd74c2f3  assets/img/illustrations/title-emblem-v58.webp
+          029fd30ffe38190bbe3ff9fb1d18dd93ee5275fe01ff5d5ef85ccedff06dadf0  assets/img/illustrations/valley-broth-tasting.webp
+          7887d6f5eaca0c144ea53e8a4ed7516272278000d343ece98bf35eeee89aa564  assets/img/illustrations/valley.webp
+          de55d2de6adf871f57f76ab1034369e6faad5f5f284165282802d91b77af86c0  assets/img/illustrations/world_map.webp
+          ab1c717512697c4a7130112d4b60925807a2d8cae7f24148977de35261c4288b  assets/img/ingredients/anchovy_swarm.webp
+          785424bff44f692ad80a7ed07d34bd6d8ea87b6aa61c902b4c1c11fa0ad2c404  assets/img/ingredients/bone_broth_golem.webp
+          7781f338b238f575d1dfc5888016a0805f4d1fb655a2c71ffd574b4d829e4671  assets/img/ingredients/broth_slime.webp
+          3f011cd848798798e6bbc3636b963666aaa014142c79bab2fe5574c37644e21c  assets/img/ingredients/charcoal_spirit.webp
+          75b6236178a85f98b5218080697b8703c4dba47757bda5606068be8f7b4c69de  assets/img/ingredients/chili_lizard.webp
+          02f5a194e60533deb4123f7e85c19520abf675abe6bf6b2d5d292d190ed1c79f  assets/img/ingredients/cinnamon_treant.webp
+          84e92b673f5a5ac70af6eabea6199d5376e11d2a4664fe906d6458ee575ec468  assets/img/ingredients/dough_slime.webp
+          f4b195ada61dc5ae825196e4d2d947b045b30797079508a365358ef43f669c7c  assets/img/ingredients/ember_bat.webp
+          8906273f0c3fa3348fbc2294653b70cc1b3a52080d96c8ad8eb96f470256e0bc  assets/img/ingredients/flower_crab_gang.webp
+          244b0fe681f1446ef1113b282678ff076f91f5a4d40c5624cb3e5f44f627f3e3  assets/img/ingredients/flying_cleaver.webp
+          8b4bc53ca3cb413aad8684133d7264e81df89b682dde8abd786b9830ca2f1752  assets/img/ingredients/fork_knight.webp
+          ffc189b910c5787140234a88e1f50158173452871a7787d42175ac9225acff5b  assets/img/ingredients/ice_crate_mimic.webp
+          8fb3b7852bf81fef3f4f9f0233a86bff8551984314a2e16b825b1715ee1ffb5a  assets/img/ingredients/kelp_tentacle.webp
+          1519d46ac3a6d8b9459193fc6bfae8ee4a8e228f2b6b3e352b05d35b125f16bd  assets/img/ingredients/king_crab_auctioneer.webp
+          a9c96f38129683905d4e4b5009be010458ee5ae9b9835e0ee9b7b36b2f1d869d  assets/img/ingredients/molten_cheese_slime.webp
+          524a57037d930c2a7c19c71c7d9d2c2dbfe0a6a4cca6a38dbb009cd2cad44339  assets/img/ingredients/oven_dragon.webp
+          58e206b1472374fd1f4a98daa39ab9b4f1bb2d54556502ba56adcafb242d9508  assets/img/ingredients/pepper_bee_swarm.webp
+          b178c6dafacbefa015291892f7d903d6cddb2d68dd6eb6bdacba96b3b27b31c5  assets/img/ingredients/recipe_wraith.webp
+          b6803987d8f4c85b1cf067be0dc304efb8945955627404658955adfbb771cba6  assets/img/ingredients/royal_banquet_mimic.webp
+          15ab0325493f7317b4ced7cc335218017a8960e2f5afd526ea1f2d5e450bd10e  assets/img/ingredients/scallion_spearman.webp
+          cffb1c20455a93ca31a8fb6ea011d1652ed0395c03efba73b92ec44059ddeb37  assets/img/ingredients/silver_platter_guard.webp
+          4b64ca1ff6a75e2377e2a67138445c7f38d84d54473c5ff02118cb2b26d604a5  assets/img/ingredients/spellbook_head_chef.webp
+          8a6c277de4733c59ef5b87197f62caad0c5fde8b9e9b5257ba5fa877d41ec93a  assets/img/ingredients/star_anise_spider.webp
+          dd8a340007c43c5ab9c4fb9702439d4bae9e1f120e6dabe9966deb2a77245097  assets/img/ingredients/wine_wraith.webp
+          55e384fa6864f98326acfcf59e17ffd405bade30320cac623f610ef9510e5661  assets/img/items/ember.webp
+          39ab3804b7936ea890cb1c1f73a5cbf057148498682e9d1e5a39a58aa0af728d  assets/img/items/fifty.webp
+          852811586916ca13a0d995af06d51dd477140c3c85f052a6528e586ffd1b2b40  assets/img/items/freeze.webp
+          b93e7e3b44a2822e4a159835e28317c7fa1b10786ae3df9c090ba5544d16bf24  assets/img/items/pepper.webp
+          f0c00f1cd87ef8910d48a0873252472ef6b455ac99bbb22789e1dd8e32ad973e  assets/img/items/potion.webp
+          6dd1841509cedafd7c93bd3bc75d53844af0e6e8e32301be3c50ac872e195bd8  assets/img/items/wafer.webp
+          b43797578eaed13112105f64a03687b4e17da6c05246759250a8471cf1dee93d  assets/img/lecours/chef-blink.webp
+          76d55f009b398173ab198cbbaaf5aa0513bd50a5cdde50a09fc2070cfe7a7360  assets/img/lecours/chef-scarf.webp
+          5341adc69d44f16832c8e850b18ee197871709cd5232b4969908a1c5afb0ff00  assets/img/lecours/chef-smile.webp
+          7c9e5b3f4c8f86f4bc6831f919ace86073a91ab1300ad33ef7aef3ec72a47b05  assets/img/lecours/chef.webp
+          eba88452749dab48400044143db467cc621ffecad93cd35403b5cc66ea9f0b8e  assets/img/lecours/hearth-v78.webp
+          7487f15fb03a4699ad2a5c96395503da5c099d8053aa42c4d275b187dd38870e  assets/img/lecours/kitchen.webp
+          bb87336a3011304b43310634197b4873d849560652d1bc7202834de13c946ffa  assets/img/lecours/trophy-0.webp
+          10d2d768bec40b29d00331b20d60e37e3ce75f5b760ebc7734a2594207a320cb  assets/img/lecours/trophy-1.webp
+          b1fe9e118c8acd2d53409c3673fde5aa51dd203f8396ac19231f058626a09f9c  assets/img/lecours/trophy-2.webp
+          0509b5a6c8f47048d9abd2189eb717706e05e4fd429ca00fac7e1ac30322f70f  assets/img/lecours/trophy-3.webp
+          3d94b7e16b543bd385b3476c746d0717fc36c7202454e00fa75163c17a586537  assets/img/lecours/trophy-4.webp
+          0149f4d9066c13e05ecd8234d8976a7a90a10e793444669e4d5d0d528aa4ad33  assets/img/lecours/trophy-5.webp
+          f4ec32f4103838bf7514220c191c39eb10d650f75626d87ec8884e6985f52fc7  assets/img/michelin/certificate.webp
+          dc8fee7620508ec910b8e10876409ddab2ab3a447e0c9809d4cc9450450709fd  assets/img/michelin/cloche.webp
+          1640b36468b1acee78637bb75ff0f91221fc1279a7028af9811f8a5b604be73c  assets/img/michelin/dragon.webp
+          d896564be328f3f9f5913346fea54d23861522bebf559a9022c5a79f84788dc6  assets/img/michelin/flame-dragon-v52.webp
+          d7896f789414a159c79e0bb86489da71a62f8cf3a8d4f32cf01e531270f94553  assets/img/michelin/garnishes/basil.webp
+          76389a62cc9f025d58f25e4c751712c820306caad4709cf1029bede83dc37bbe  assets/img/michelin/garnishes/cheese.webp
+          649ee627ef719a2228676aa0bcc162dfbf0fc5ac8811de31ad1e40c40deacb9a  assets/img/michelin/garnishes/chives.webp
+          193693be19f3c356b9afc531aff8d5517d23edb16f2e77e454024a793a41a170  assets/img/michelin/garnishes/dill.webp
+          cbcb800a77aedba3ff29878282865e3034de28e322d2cb82439c0781dc94d485  assets/img/michelin/garnishes/herb-butter.webp
+          ced46e6f59e104e5d0665e353bb874f9efb794ba1ee043cac89d81feea4db7c9  assets/img/michelin/garnishes/lemon-butter.webp
+          5957571aef3e793866e0c0d5960abfe4f07530bc39d922433d5301fcdf684a87  assets/img/michelin/garnishes/lemon-zest.webp
+          007898f88d8faf97d1b89a7339f44a57acac17437feb0f1223ffb53c535d86ab  assets/img/michelin/garnishes/parsley.webp
+          ff8c962835d6f90886537da0ae4744a422881863bf9df09d8f3aba81b1aaaf0b  assets/img/michelin/garnishes/pine-nuts.webp
+          4b636828eba56cf9ba29322ed4e261fcb9a7936f314e980d05e6d012a692c34c  assets/img/michelin/garnishes/raspberry.webp
+          0d236a9f9e063fc0a2a7ecc9fc17266ad5b96bdbe1338a3dd8537486e0716817  assets/img/michelin/garnishes/truffle-shavings.webp
+          1354fe20603f2413e001e35452aafd12ce29d347311a5154d48f7162c0ee1768  assets/img/michelin/garnishes/vanilla.webp
+          d0c19c87bb58dfd6afd2933c66ea2a42473ff507ffa2b4433db841a1c55b738b  assets/img/michelin/herb.webp
+          c6ea4462ba0b22d3c101132e31bef5946216488d3aef780226d5359e0810df48  assets/img/michelin/perfect-cut.webp
+          c55c27ae6842aac94f11965fcabc680676b6113887e4f257f51463fc0bc551ae  assets/img/michelin/seal.webp
+          75ce0aebe890d11ee32ead46c29158b6b61f235bd81584d06f137591379e7d44  assets/img/michelin/stars.webp
+          282daf7115d790af10747eb804176fc8b5c10aa86e9ebfd35b0f6c903b4de95e  assets/img/michelin/truffle.webp
+          93c701c24be304eae814b6d03aa3e59c4201b920e45c51235e77ac6158851c40  assets/img/monster_art/archive.webp
+          0f0e5aa6cf6b2f8b068394a3af106140c7e0ac7092e61cdd89434951b5ffddea  assets/img/monster_art/forest.webp
+          8072812b8e3efa6989ef3e258153a97489ecc969dc032dc6ef2ad44037601e3e  assets/img/monster_art/foundry.webp
+          3c95ceee64060a03e8f21ad358e55a6d5693872af363e237c109f12d7cc5b42a  assets/img/monster_art/market.webp
+          52655973f113f54eac53a730bd156113577de8265ab39d6021464d9c5b7490f5  assets/img/monster_art/palace.webp
+          5a6650ba227f3ec868540ba0868ec15b9b1a800792b8695dae55727635bc61de  assets/img/monster_art/valley_attack.webp
+          5cce6a9b7b1d0e2707b51aee8f21d97712d6cd45ceb814d25bfc861b10abd00f  assets/img/monster_art/valley_idle.webp
+          4231ee2419148a91a6c32ff0f880a4c0da990b079db02209eee43ca5f0538a2f  assets/img/npc/king-banquet-v63.webp
+          0a55ad4b984eaeecda02d6588ef6fb6c96f5d78bd23aae090d7ae616ab85ae0f  assets/img/npc/king_happy.webp
+          a414b834684a6eb52d1a5917213d0c17cd98471da601c13d02a9f3dd23d52dfa  assets/img/npc/king_neutral.webp
+          35d7b435c07b20991e8c28b8a2b011d55bd7a88324a9197b44bcda0fcc4382ef  assets/img/npc/king_skeptical.webp
+          3211bd7b0c16bae0cd3a34e7351cfdced88d874023d8462828ef2341093a0ec2  assets/img/spirits/hito-2.webp
+          9ffe493200fa74ee16416bd03fca63aaae81a0f2975d9a1043432209de8cf932  assets/img/spirits/hito-3.webp
+          dae9879ac52244e65ec691015afe4417d1a3966e8420c796b7a2c60c4f6be97a  assets/img/spirits/hito-motion.webp
+          2820696400aa0e17e5a7b4f255d95b44d47b0183146b850c5c13527556e2126c  assets/img/spirits/hito.webp
+          e2cba35be1ae8b7aa019d902f9cc3dd05d51ff343467139ea2964ec2922d06c1  assets/img/spirits/kokoro-2.webp
+          711dff563fc15425908181595db3531712766ae65eed9f5c9e524b7e8f87473d  assets/img/spirits/kokoro-3.webp
+          e8badcff93f344bf116c4b777f98ea5758f16d9e7521b4f5ae33fcfe3fac693b  assets/img/spirits/kokoro-motion.webp
+          ea6583eeb04a9ccdb675e5fdfd4c2be0ab43da85de8f6d115e23027203335850  assets/img/spirits/kokoro.webp
+          15343392d8fd7929e1d3606615172c1f422f2151982552581b41c04dc3c4d2bf  assets/img/spirits/koto-2.webp
+          2cfb25a3000e941de716513d18af8d691e888882238af5b01324437f441e28a0  assets/img/spirits/koto-3.webp
+          addcc58ebf1a5b8b4cf6cb16937916789ef0b9dab2c946a9435151e31cfc90b4  assets/img/spirits/koto-motion.webp
+          5128deef57943daec3170f79cba415c48bde7de83790e3cf99991843b8da15f4  assets/img/spirits/koto.webp
+          2b93167f05484a9829ea5b800f001a7fa341e8aa1be1f4015987114660af2a10  assets/img/spirits/michi-2.webp
+          23f23013037b238ead377647496c9418c85a66e11971e8c1e393f432ae29a08e  assets/img/spirits/michi-3.webp
+          3dcfdbfd44dc2bfda7c054af0b403658a7a2ae4d0d20d59670dc148a7221a4a3  assets/img/spirits/michi-motion.webp
+          2f9d25f776784a3d961078a92a8bb2fa8a0ff5c7051ece0b24725854bb2a2dd7  assets/img/spirits/michi.webp
+          38a485934a0971f062d2ba8115dddc88b30a56d5126110d8f324fb3fb73eb799  assets/img/spirits/mizu-2.webp
+          0ef78667705feaa1707d08a03d209d809516a148207db4f5aa7142246e29fdac  assets/img/spirits/mizu-3.webp
+          82d824f81efac355197efe804fafa63479f30244046d8586e6d2fddc8d91326a  assets/img/spirits/mizu-motion.webp
+          90906fd53600a86f57ab9620c64fdf75d629b7896a5a1b31915d21837442ca7e  assets/img/spirits/mizu.webp
+          dc1bc9e3d555e08e372794e4c2604815424f7e26a04bd0be9f7e9094ce745b95  assets/img/spirits/mori-2.webp
+          c8335544f8c6245023ec9198fc92122de376aee9c8859aad6df51adde76a1176  assets/img/spirits/mori-3.webp
+          c305e3a9fd54f83c21653e3a5598b29a1988ba1ea0b22df94b10b110abc05959  assets/img/spirits/mori-motion.webp
+          f25552e1585562a5f0f29ab521189a14e4a486eb3cc8e60b4b611136d332418d  assets/img/spirits/mori.webp
+          fd5db26ad919c2fd09b085f2400b508124ab59f10b429fab1f5154e7153dc7d0  assets/img/tool_generated/boss_sheet.png
+          b04773015cdb006990ad50b68ab931dc05c55788cd9daedf0858510e26dc15b0  assets/img/tool_generated/mobs_sheet.png
+          46dbe07ffaaa5d0303982ddf220c33dadc1390bd171c095bd7c570ee75646fc6  assets/img/ui/btn-sortie.png
+          dd4165d31959f8a7fb5a84ecae07db938a45b0a097b4811288f0038ae5f613b0  assets/img/ui/icon-banquet.png
+          08e939ca2ee1e4751a44884b12fa088ffc6b834973824e657cf46cdc791a0093  assets/img/ui/icon-collection.png
+          282fc0703ed6abc682aada1640168c673fd974907205cf9c46158cb24eb46452  assets/img/ui/icon-guide.png
+          a2011925705efde3fe17791ac20127396fbfb7f393510d96b42ed9ec0de2b310  assets/img/ui/icon-lab.png
+          962d434c2f7d9c42ac43f2c6a8e9325ea5c517f5ec3fe941a1ca3facc53a516f  assets/img/ui/icon-log.png
+          dcca209f85de24eee64035fdb50f9444cd08b02907e5e92ee8954943b233a1ae  assets/img/ui/icon-quest.png
+          7f4245eaa95b6f7a680f2c4d3405a66d9be110075549c8c8caab3488028b7b64  assets/img/ui/icon-review.png
+          ce299ee2a4834d209a6a5cbdabf5bddb1e9d3830168bd06dc02613c1e7924d11  assets/img/ui/tab-dex.png
+          6aacd9d8516545a156bbbe079bda05a6a4c2e3570b0a6f1e62d54fd9272f6e93  assets/img/ui/tab-kitchen.png
+          6e89ca6bc90a14cd7353d3a3bf070b609ddb74ddfd25cd416b3ffe0c066c7d5c  assets/img/ui/tab-lobby.png
+          a24c6ddf515b06bf61e5c6b3d0e413a3e8b64b2dc34977e7bd745fc3687d385e  assets/img/ui/tab-map.png
+          b0ab393cffc0656bf31877892cc5b0c72cebef2f4724e03298eaec2734be6964  assets/img/ui/tab-settings.png
+          137fb11ee6b7f2bd2843bd50df33ecc5d26c3e786508bf88363dd500beeff009  assets/img/user_uploaded/6334.webp
+          47b673b9b45548115a54900f201602565ee72bbd80b008e0d9caacf1e85b172e  assets/img/user_uploaded/broth_valley_monsters/anchovy_swarm_attack.png
+          2c153e7e77a990adbf2b55265b01941bd532cd17b479b9857b0e0ccabf6bbe54  assets/img/user_uploaded/broth_valley_monsters/anchovy_swarm_idle.png
+          45f1e90ca7556858a24884f1d8e29c34e365e9b38ac84746f4bfa78d3c8bcff6  assets/img/user_uploaded/broth_valley_monsters/bone_broth_golem_attack.png
+          627a127bd855fc8ffac86e18e921a1697443a6abb65d203d20c300fcc6de5acf  assets/img/user_uploaded/broth_valley_monsters/bone_broth_golem_idle.png
+          c38c0809196172342eb91c7186effaf5659bb55827bcf0a07210964eadf35943  assets/img/user_uploaded/broth_valley_monsters/broth_slime_attack.png
+          710617a24d861832b488699572d5239a1d76f1498de9b49b81fd4585be485756  assets/img/user_uploaded/broth_valley_monsters/broth_slime_idle.png
+          918148f5904beed1d4551a8201d88bf7bdcdec74b6d754cd16e30e59c03368c7  assets/img/user_uploaded/broth_valley_monsters/kelp_tentacle_attack.png
+          dcc416f4fe0823b5af55febc6e1fcf46ae9cb458679df9bd82c838098628bf28  assets/img/user_uploaded/broth_valley_monsters/kelp_tentacle_idle.png
+          360fdb823804115054dc83c9db189e618030ddf466476c9f3d8b70ff86f67fb3  assets/img/user_uploaded/chef_all/chef-attack-v54.webp
+          79ab849cfbe7b1ee07209811c31793e7285ea5510bbd576e03f09636f1310973  assets/img/user_uploaded/chef_all/chef-attack-v58-pixel.webp
+          27fedf0db463eb244644a9bbf88dd21dbbae360c8df593cadbaf99faa516f293  assets/img/user_uploaded/chef_all/chef-attack-v58.webp
+          c2e9ddf1606d36aba928b7fa897ef90b9f7ee519d453b4213aa5f82e81559f59  assets/img/user_uploaded/chef_all/chef-idle-v58-pixel.webp
+          64dd4d0e58e11d820f83c58bcb36e0d22123181978737cdc9044d5ea5a7b88d5  assets/img/user_uploaded/chef_all/chef-idle-v58.webp
+          32259e127490f1e0c1ce59a546dd60050a6921116f2719744384192466474a96  assets/img/user_uploaded/chef_all/chef-ready-v54.webp
+          4ac39ee3c5b550a5a2b3da2cb2be1737b1a5ff63dfa82c5b5c723c6fce4e7c17  assets/img/user_uploaded/chef_all/chef-run-v54.webp
+          92528771eb8cccd01c4786abf4c57d65efbe4a1ff0fbdb8133f64b9dde39c7c4  assets/img/user_uploaded/chef_all/chef_attack_512.png
+          b706d2be3713b89388672fc8952e08dd418f9164577cfcdf79f90973bd3a346d  assets/img/user_uploaded/chef_all/chef_run_knife_hd-pixel.webp
+          8a0afb73caa1ddf80050af49d7f628f094482ca4eb73d464fec88039db38aab5  assets/img/user_uploaded/chef_all/chef_run_knife_hd.webp
+          4c77dc95b96abac28cd9eb3ee056220c6c007e0c08cddae5ce76ac231918181d  assets/img/user_uploaded/chef_flame_dragon.png
+          95c79c8f3d015503c32b583de2a83eebd87a5a112faefcf2dd750d5fbabf010f  assets/img/user_uploaded/comic_custom/ordered_cut_01.webp
+          f9a4931730893a8923dd678ff188abeec56e66ab22e25248ec0195428cffed47  assets/img/user_uploaded/comic_custom/ordered_cut_02.webp
+          6dad9937b4a291752e25546fbb0522dfd678f5607d1eacad3993cdec29122926  assets/img/user_uploaded/comic_custom/ordered_cut_03.webp
+          e55bb30dda5b8c6111619e8b77f574c90d1a105f9f01337d1ef8176961bf38f0  assets/img/user_uploaded/comic_custom/ordered_cut_04.webp
+          1921ca7989b3b539981172bf389a9bca78eb98ccab290f7b1fecf8b55d3619fd  assets/img/user_uploaded/comic_custom/ordered_cut_05.webp
+          e51e7921426b91285d51d0332cb35657978e4703adc44c28d3f260bf8d53d1ea  assets/img/user_uploaded/comic_custom/ordered_cut_06.webp
+          b0543a55e89e7ec4c33072253feafff9d5e138ed633d595de5c93a5a153f3005  assets/img/user_uploaded/comic_custom/ordered_cut_07.webp
+          d1ac2306d2e4afb01b1d572c0b750ca7b90c6e85a38fde329e6972090952f1e2  assets/img/user_uploaded/comic_custom/ordered_cut_08.webp
+          41688eccc05ad9970d721faee4d6cae59f765cebb1c18446bd155faeccdf51f9  assets/img/user_uploaded/comic_custom/ordered_cut_09.webp
+          32f0b9bba37688b71b5574fc00629c4351ae6f7f45e1183c100c1af75ce469a2  assets/img/user_uploaded/comic_custom/ordered_cut_11.webp
+          ec3b95a8d7a879282bfdef3ddfd00605d94d0ca406bea3c48ba61ddad4f6126c  assets/img/user_uploaded/comic_custom/ordered_cut_12.webp
+          3872998b5dd1e6eebdde79432f7c8e291d4c4ee8ba8d923a6ac0313abd31f0a3  assets/img/user_uploaded/dawn_market_monsters/flower_crab_gang_attack.png
+          fa10194f68e11f518b0e2ac8d57cd9755964e7bd22ca39d583f1565ca2480efd  assets/img/user_uploaded/dawn_market_monsters/flower_crab_gang_idle.png
+          131fa19dea7850ef6e22e8c214cc574c026f321de2c5b354635a75cdb4ed2df5  assets/img/user_uploaded/dawn_market_monsters/ice_crate_mimic_attack.png
+          1909dddf837aebace4462ad2d99869f4d63f29c4f384c514428e2422034a6073  assets/img/user_uploaded/dawn_market_monsters/ice_crate_mimic_idle.png
+          5c1a1aae7d6ec22da0447455eddebcff7a69a7409744597c6d3a8dab129f3cae  assets/img/user_uploaded/dawn_market_monsters/king_crab_auctioneer_attack.png
+          683cf596c08e0c04c9dc6a33b800341e0877b2b922eaf1ae00599556e7498c6f  assets/img/user_uploaded/dawn_market_monsters/king_crab_auctioneer_idle.png
+          14c3fbe569c74fb48f2f402ea877c68dd7fa715f8f7d65d181d5786c66763113  assets/img/user_uploaded/dawn_market_monsters/scallion_spearman_attack.png
+          50f24ced3d27d927d6bc56296515594e5c5006b34d277e35ba4e12f15f46e055  assets/img/user_uploaded/dawn_market_monsters/scallion_spearman_idle.png
+          83c72246f0e91cd6d6d1a66e6ca8c649e77a3ea9d3552630385b5e86ac1f67a1  assets/img/user_uploaded/oven_foundry_monsters/charcoal_spirit_attack.png
+          8a8deeb21806b95505e0212da0a8f96f779b94f68faa377ac58f5f1594126cca  assets/img/user_uploaded/oven_foundry_monsters/charcoal_spirit_idle.png
+          cc1723ef626e7fc0da359e8624eecb76c318eb9cfb753a372b4250ef0e357b90  assets/img/user_uploaded/oven_foundry_monsters/ember_bat_attack.png
+          b5bfd10ff478e0284d98040e18767e55048a99c4456e791dec9eef3f98e52059  assets/img/user_uploaded/oven_foundry_monsters/ember_bat_idle.png
+          c2af5f774eba0a81ef922e15ea31f6c7757020c6fb531122a8e42090404df842  assets/img/user_uploaded/oven_foundry_monsters/molten_cheese_slime_attack.png
+          01fd13b172af8665fd6094a3820e103b666b5e989d0b2c7ea62ffb9a94d7f808  assets/img/user_uploaded/oven_foundry_monsters/molten_cheese_slime_idle.png
+          cca3541019d3f2ad66bae19b5f784ea0ab74c01278d564106ae2f21697c65f18  assets/img/user_uploaded/oven_foundry_monsters/oven_dragon_attack.png
+          4a65855c40ef6c9fbad5654f2149df488b18dffe3af2471ba151db9ac991cd8b  assets/img/user_uploaded/oven_foundry_monsters/oven_dragon_idle.png
+          feb837ec2ed4a8e6f359ce9005bd0b3db24ddf1dd06349d024595db166341fd3  assets/img/user_uploaded/recipe_kitchen_monsters/dough_slime_attack.png
+          57ce88b58feaea3d90f22850201a3db5a77699942a66d1b32461f8e2e61084ad  assets/img/user_uploaded/recipe_kitchen_monsters/dough_slime_idle.png
+          19c7f0a03c8298edd46de9692cec3936c7841791b9ac90b2c7c036518c2e19d2  assets/img/user_uploaded/recipe_kitchen_monsters/flying_cleaver_attack.png
+          67af8780aaf1b208b4d98ab58f3245871333e6badbbd65ad714937ab52dddfc8  assets/img/user_uploaded/recipe_kitchen_monsters/flying_cleaver_idle.png
+          4f5b811824c09b5334690a38b74c40507e8627e833544bfec79fed4ee3515556  assets/img/user_uploaded/recipe_kitchen_monsters/recipe_wraith_attack.png
+          feb6b902027b65856a0a67611decec92b9ee962de8b685a122fc80ded2c78cc8  assets/img/user_uploaded/recipe_kitchen_monsters/recipe_wraith_idle.png
+          8ed998fde2872006ca38b169bb1e694afc7a2cef372f2d5fb394af0dab427492  assets/img/user_uploaded/recipe_kitchen_monsters/spellbook_head_chef_attack.png
+          09924ce0fb437f9f7575d59069b4717c934ae08e93fc8a51d8d0892651fbf5e9  assets/img/user_uploaded/recipe_kitchen_monsters/spellbook_head_chef_idle.png
+          06a62e56dfa9e2d65ec93e3fe95533f10c822ff892970bbf45f3e8a18fbdc6f1  assets/img/user_uploaded/royal_banquet_road_monsters/fork_knight_attack.png
+          18004785a6b1e795ad22e66391e487d1597fc795d378a48c48e1b9794d2cca94  assets/img/user_uploaded/royal_banquet_road_monsters/fork_knight_idle.png
+          643f4529e74494cb6c67da8050dc443cd0db2adf9a8ed83f82317b4240638f90  assets/img/user_uploaded/royal_banquet_road_monsters/royal_banquet_mimic_attack.png
+          0816e1da75b99c43ff4159bf8e7f92f4190efe6f8eb7f570b9d6c24affebe321  assets/img/user_uploaded/royal_banquet_road_monsters/royal_banquet_mimic_idle.png
+          544b67a17a294f639311965b0521ccd38849e8ac2c2eb823a93407ecc1d741ea  assets/img/user_uploaded/royal_banquet_road_monsters/silver_platter_guard_attack.png
+          551bb844f274b93e3acd253e84037e25649623064f619a9bb2c301e0dad48545  assets/img/user_uploaded/royal_banquet_road_monsters/silver_platter_guard_idle.png
+          febbc4913fe4a5d34d92ec69b4991bcaaf616825cd14828af4b6c50204f89090  assets/img/user_uploaded/royal_banquet_road_monsters/wine_wraith_attack.png
+          011a23b84d1ad62e52e4c56ed9cde8adfb62cb77959bc4f945bde22adbafcdaa  assets/img/user_uploaded/royal_banquet_road_monsters/wine_wraith_idle.png
+          a0a2980bb6494928bfcffaffa6ff0c0af051b754d0827bce594f277de897907c  assets/img/user_uploaded/spice_forest_monsters/chili_lizard_attack.png
+          fc3be34137d6085b022032172b5237d48e6ee4551e07a484564cb7654539cc21  assets/img/user_uploaded/spice_forest_monsters/chili_lizard_idle.png
+          001a397174365da06f8e5f1e4f6ab65dcfbd362b3fdcb3b33a1b2b82f35288e0  assets/img/user_uploaded/spice_forest_monsters/cinnamon_treant_attack.png
+          08b75c3dd62587525114f34c7a10948e1cbb2f6a2136aa4a0a08236a93fc4685  assets/img/user_uploaded/spice_forest_monsters/cinnamon_treant_idle.png
+          090e99639e7b71fd56e1cfd31f3eb2e86eb4100f8b4ae99d6cfee33ace771705  assets/img/user_uploaded/spice_forest_monsters/pepper_bee_swarm_attack.png
+          429d5de19d00b821fb2193c9662d968e15a97f5bb38cf3759167558a7fa1b0a0  assets/img/user_uploaded/spice_forest_monsters/pepper_bee_swarm_idle.png
+          9f5791eaad604272a1414ec7fa140716777c7601c9c24d83d96ef8105e463d7a  assets/img/user_uploaded/spice_forest_monsters/star_anise_spider_attack.png
+          486e5d3a81ae7a93088c4fc052aaec0233b4bf901d5c798985a6aa455bc2719e  assets/img/user_uploaded/spice_forest_monsters/star_anise_spider_idle.png
+          5655f35b88805b14566361d6422a0c8b1e13f6fc4a470ef5c0721a73e361d378  assets/img/world-kitchen/dish-0.webp
+          f8c0332361ddb0927811f9c3b24ffd8bbe61d9ba42968d9c139f27e379499ea9  assets/img/world-kitchen/dish-1.webp
+          10ca0bf1121ffffa8f4e9b8513f9648ff4a9ed813b44d6748f4c20650e4f91a9  assets/img/world-kitchen/dish-2.webp
+          1ce95ef886f839bfbc7e39bf772697b34fcc8e03beb19bafdc0938dc517d1c18  assets/img/world-kitchen/dish-3.webp
+          16cc157fc3bdacb438f143dd907d4bbe6f286fa47ad03d528065311ec2ea2496  assets/img/world-kitchen/dish-4.webp
+          9515e9079d3846a6512ab4ff3bad013881d04ff3d9199b1f14ef01990aa74497  assets/img/world-kitchen/dish-5.webp
+          86e572a1b72de69b1e80c2c8a2a6312e94b3f0da0f22538655f6f69469af5378  assets/img/world-kitchen/dragon.webp
+          54dbb766a256f9366cf1de8e47ed3069d0bfec556e4731c8baa558506e47fd4b  assets/img/world-kitchen/elf.webp
+          9e07c132137a93f7b09d3815a41f934b081b217747a390ab7702579b039f14fc  assets/img/world-kitchen/finish-2.webp
+          107ccc2762e2ed4a92cf5849b1bff21e686c3b1535ec1f73498b18edfafdf2d4  assets/img/world-kitchen/finish.webp
+          6d986d1f8e7718a3770d5ec162cf9b127078ba9d352e9524f62741b6efcebfce  assets/img/world-kitchen/letter.webp
+          6bfa13c77838f496517f8cf7bd33b8ba4757892d249bc714049c2ffdd9b31508  assets/img/world-kitchen/pocket-open.webp
+          9e63a5065371f3a2788681aa37e1c1d2ba26e50456c6240df9fdd1a64e0b91a0  assets/img/world-kitchen/pocket.webp
+          bdc78bed959287749685a0cb8883a15c95192172387476f67cb2122940d34aee  assets/img/world-kitchen/pot.webp
+          c13358944ad1196c766361538559f9ddcef1b35b8418de5e72eb02e2bdb3b530  assets/img/world-kitchen/resident-0.webp
+          ea86718cc5b7d9a03a0d49c9d130afca0ac6f4047f261336ba60aaaa49755b76  assets/img/world-kitchen/resident-1.webp
+          b89cc7c648a11172fe3944d2fbb1341a73f9eb29cced106c5a561d3a39abc391  assets/img/world-kitchen/resident-2.webp
+          1dafad0192f0b17aea8541fd44dee654432d82b5ef9ad208302963559a0ff64e  assets/img/world-kitchen/resident-3.webp
+          ce8408c5831919d6d77ab8ffd2f5c270a2e95c39e4b4b54e596f41f9505eada2  assets/img/world-kitchen/resident-4.webp
+          8bd3a43bd0f1523abf643278f788da47b41bc8892e4303d1c14df3badedc9790  assets/img/world-kitchen/resident-5.webp
+          c59bca7e37ab40375b1ce39d780ebf8531803d51a4c546fec6dd65d22e59465f  assets/js/course-kitchen.js
+          7fa98e4bf642c91d5e218439d9c3456f69954c3a2fd14d088a0adab52cf5ae6a  assets/js/feel-art.js
+          d4d8abcd78b97901c1cfa6acf24659ed15ce42a40355be72564a1705a6016f31  assets/js/feel-glyphs.js
+          a27c9f75819f70b4b6be2fc6c5087a7dc60906a380668ceb34695cd28e948bb9  assets/js/game-assets.js
+          cf920d4443b3633d23467fff03d7a64a8d976bbfe53366ec0ea9e005d025c7b7  assets/js/game-feel.js
+          dae2aa96aa71c556a31739452d8337786bf6a5cb9f986993df04ac4cd1c5e8c0  assets/js/kitchen-journal.js
+          91a34ee875e87a11f378fc90864bef05064678527e2e83abf5e4b74c9be4bd74  assets/js/lecours.js
+          25f13955271644d42e575a3fec94a78e141d0a9976cdfdda6c4d561c6e284ac9  assets/js/michelin-polish.js
+          a9419bf0a4e3f396c89dae06a75aa78dffcfd36eeb1e698eb4baa80beeba7265  assets/js/progression.js
+          d027caff971dca28c3e5690127c47471e6ca5fd333f23c0a97aac0ead28c878f  assets/js/remaster.js
+          1fdd74db6322678bf5d5b0f39a743829c5e24f462f898b1c04c3696483cb771b  assets/js/royal-service.js
+          faeb6765a44eaa9e70a132cc8e0c6c846be62a5032d298fca46381741200fa39  assets/js/world-kitchen.js
+          96cca789f9c4d44c961d7d9c14d5cbe857a18696b7db21f141420e80ad53ea20  assets/ost/battle_0.mp3
+          0e1b265bd176b84c9a95dd3f63db3dc27d70b46597a13fc912579e197bf029ae  assets/ost/battle_1.mp3
+          29b41d5da087763bff296fddd63908530b92b08467c9c4f1fd71c009e36e64a3  assets/ost/battle_2.mp3
+          097a540eb57003881d55d0cda3fadfc1eac880f47fdbb9f9cea4bead07cfdd8b  assets/ost/battle_3.mp3
+          b222ff01764c7402116be5ac5e352f8deb1c0c8f2936aeb4c6a2b0dba3a2897c  assets/ost/battle_4.mp3
+          0dae328af5a0659f6a2422b7b716bf5868a4790678f1710150397238ca591014  assets/ost/battle_5.mp3
+          b3cbb0c0aa55acb2c6c525062e6e165b043e920e9115c4f012e19cee6b75d0cb  assets/ost/main.mp3
+          5308dfd3209456b3758478278fda7851ebbdba1a68eca8d548eccff4bd90c391  assets/ui/game-chrome.css
+          5e87fd812e0155d249cb1b7e8cb19e9de635f4d4db5e6cac538542513e87737e  assets/ui/game.css
+          1ffbd37b8b4e2ae297bea72b9f60933d222be2bcd7c3a1bb91f8007f390c84de  assets/ui/lecours.css
+          1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc  assets/ui/lucide-LICENSE.txt
+          1b22c6c04a1c69b75a41c64c7ea992657e8f628dabd6324984ffc61c3761a56a  assets/ui/lucide.min.js
+          9ab19a47a780af5a287dde70c9c0cac99c84e6d1aae466ac2af340e98301878d  assets/ui/remaster.css
+          6ba8a4d1a5eb2cb377aa0481345c49aff58934889cd63bb83d7f00963702347a  game.html
+          042fe0d8a4f8bb70e6f5eab92b04325cd95dc9936ce73c1e683501eee837d326  index.html
+          dc87491da3105cc2baf70323de9dfdd0e0a5b561b65705854c7709576dbfe849  portrait.webmanifest
+          CHECKSUMS
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+          from time import sleep
+
+          origin = 'https://isekai-michelin-kanji-v7.ksh0323.chatgpt.site/'
+          def import_file(line):
+              expected, filename = line.split('  ', 1)
+              target = Path(filename)
+              if target.is_file() and sha256(target.read_bytes()).hexdigest() == expected:
+                  return
+              for attempt in range(3):
+                  try:
+                      request = Request(origin + quote(filename), headers={'User-Agent': 'Isekai v80 source import'})
+                      with urlopen(request, timeout=60) as response:
+                          data = response.read()
+                      if sha256(data).hexdigest() != expected:
+                          raise ValueError('Checksum mismatch')
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(data)
+                      return
+                  except Exception as exc:
+                      if attempt == 2:
+                          raise RuntimeError(filename) from exc
+                      sleep(attempt + 1)
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              list(pool.map(import_file, Path('/tmp/v80-sha256').read_text().splitlines()))
+          PY
+      - name: Commit v80 to main
+        run: |
+          touch .nojekyll
+          git add -- .nojekyll README.txt game.html index.html portrait.webmanifest assets
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import Isekai Michelin v80'
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    needs: import
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
