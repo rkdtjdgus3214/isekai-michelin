@@ -1,3 +1,7 @@
+[GitHub Pages · v80]
+https://rkdtjdgus3214.github.io/isekai-michelin/
+main 브랜치의 / (root)에서 배포합니다. index.html, game.html, portrait.webmanifest와 assets/ 폴더를 함께 관리하세요.
+
 이세계 미슐랭 한자 풀코스 — 배포용 원본 고화질 웹 패키지
 ==============================================================
 
