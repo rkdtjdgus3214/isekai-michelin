@@ -363,39 +363,13 @@ jobs:
           042fe0d8a4f8bb70e6f5eab92b04325cd95dc9936ce73c1e683501eee837d326  index.html
           dc87491da3105cc2baf70323de9dfdd0e0a5b561b65705854c7709576dbfe849  portrait.webmanifest
           CHECKSUMS
-          python3 - <<'PY'
-          from concurrent.futures import ThreadPoolExecutor
-          from hashlib import sha256
-          from pathlib import Path
-          from urllib.parse import quote
-          from urllib.request import Request, urlopen
-          from time import sleep
-
-          origin = 'https://isekai-michelin-kanji-v7.ksh0323.chatgpt.site/'
-          def import_file(line):
-              expected, filename = line.split('  ', 1)
-              target = Path(filename)
-              if target.is_file() and sha256(target.read_bytes()).hexdigest() == expected:
-                  return
-              for attempt in range(3):
-                  try:
-                      request = Request(origin + quote(filename), headers={'User-Agent': 'Isekai v80 source import'})
-                      with urlopen(request, timeout=60) as response:
-                          data = response.read()
-                      if sha256(data).hexdigest() != expected:
-                          raise ValueError('Checksum mismatch')
-                      target.parent.mkdir(parents=True, exist_ok=True)
-                      target.write_bytes(data)
-                      return
-                  except Exception as exc:
-                      if attempt == 2:
-                          raise RuntimeError(filename) from exc
-                      sleep(attempt + 1)
-          with ThreadPoolExecutor(max_workers=8) as pool:
-              list(pool.map(import_file, Path('/tmp/v80-sha256').read_text().splitlines()))
-          PY
+          if test -f v80-part-1.zip; then
+            for n in 1 2 3 4; do unzip -oq "v80-part-${n}.zip"; done
+          fi
+          sha256sum --quiet -c /tmp/v80-sha256
       - name: Commit v80 to main
         run: |
+          git rm -f --ignore-unmatch v80-part-{1,2,3,4}.zip
           touch .nojekyll
           git add -- .nojekyll README.txt game.html index.html portrait.webmanifest assets
           if ! git diff --cached --quiet; then
